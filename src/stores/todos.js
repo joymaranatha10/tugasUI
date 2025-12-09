@@ -5,6 +5,7 @@ export const useTodos = defineStore('useTodos', {
     nextId: 0,
     todos: [],
   }),
+
   getters: {
     pendingTodos: (state) => {
       return state.todos.filter(todo => !todo.isCompleted)
@@ -13,20 +14,38 @@ export const useTodos = defineStore('useTodos', {
       return state.todos.filter(todo => todo.isCompleted)
     }
   },
+
   actions: {
+
+    // CREATE / ADD TODO
     storeTodo(payload) {
-      this.todos.push({ id: this.nextId++, text: payload.text, isCompleted: false })
+      if (!payload.text || payload.text.trim() === "") return
+
+      this.todos.push({
+        id: this.nextId++,
+        text: payload.text.trim(),
+        isCompleted: false
+      })
     },
+
+    // UPDATE TODO (text / completed)
     updateTodo(payload) {
       const index = this.todos.findIndex(item => item.id == payload.id)
-      if (index != -1) {
-        this.todos[index] = { ...this.todos[index], text: payload.text, isCompleted: payload.isCompleted }
+
+      if (index !== -1) {
+        this.todos[index] = {
+          ...this.todos[index],
+          ...(payload.text !== undefined ? { text: payload.text } : {}),
+          ...(payload.isCompleted !== undefined ? { isCompleted: payload.isCompleted } : {})
+        }
       }
     },
+
+    // DELETE TODO
     destroyTodo(id) {
       const index = this.todos.findIndex(item => item.id == id)
 
-      if (index > -1 && index < this.todos.length) {
+      if (index !== -1) {
         this.todos.splice(index, 1)
       }
     }
